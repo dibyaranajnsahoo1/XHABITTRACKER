@@ -1,37 +1,63 @@
 .container{
-    background:var(--primary-bg-color);
-    padding:24px;
+    background: var(--primary-bg-color);
+    padding: 24px;
     min-height: 100vh;
 }
+
 .container h1{
-    color:#fff;
-    margin-bottom:10px;
+    color: #fff;
+    margin-bottom: 10px;
 }
+
+/* Cards Section */
 .cardsWrapper{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap:32px;
-    padding:48px;
+    gap: 32px;
+    padding: 48px;
     background: #626262;
     border-radius: 10px;
     box-shadow: 0 4px 4px rgba(0,0,0,0.25);
     margin-bottom: 32px;
 }
-.transactionsWrapper{
-    display: grid;
-    gap:32px;
+
+/* Chart Card */
+.chartCard{
+    /* background: #ffffff; */
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
 }
 
-/*Mobile styles*/
-@media(max-width:767px){
+.chartTitle{
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #000;
+}
+
+/* Transactions */
+.transactionsWrapper{
+    display: grid;
+    gap: 32px;
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 767px){
     .container h1{
         text-align: center;
     }
+
     .cardsWrapper{
         padding: 16px;
         grid-template-columns: 1fr;
-        gap:24px;
+        gap: 24px;
     }
+
+    .chartTitle{
+        font-size: 0.95rem;
+    }
+
     .transactionsWrapper{
         grid-template-columns: 1fr;
     }

@@ -11,83 +11,80 @@ export default function Home() {
   const [habitList, setHabitList] = useState([]);
   const [isOpenHabit, setIsOpenHabit] = useState(false);
 
- 
+  /* ---------- LOAD FROM LOCAL STORAGE ---------- */
   useEffect(() => {
     const storedHabits = localStorage.getItem("habits");
-  
 
     if (storedHabits) {
       try {
-        const parsedHabits = JSON.parse(storedHabits);
-     
-        setHabitList(parsedHabits);
-      } catch (error) {
-      
-        localStorage.removeItem("habits"); 
-        setHabitList([]); 
+        setHabitList(JSON.parse(storedHabits));
+      } catch {
+        localStorage.removeItem("habits");
+        setHabitList([]);
       }
     }
   }, []);
 
-
+  /* ---------- SAVE TO LOCAL STORAGE ---------- */
   useEffect(() => {
     if (habitList.length > 0) {
-      
       localStorage.setItem("habits", JSON.stringify(habitList));
     }
   }, [habitList]);
 
-
+  /* ---------- DATE CHECK ---------- */
   function isWithinThisWeek(startDateString, checkDateString) {
     const startDate = new Date(startDateString);
     const checkDate = new Date(checkDateString);
 
     const pastDate = new Date(startDate);
-    pastDate.setDate(startDate.getDate() - 7); 
+    pastDate.setDate(startDate.getDate() - 7);
 
     return checkDate >= pastDate && checkDate <= startDate;
   }
 
+  /* ---------- WEEKLY COUNTS ---------- */
   const getTotalCountsWeekly = () => {
-    let readingCount = 0;
-    let exerciseCount = 0;
-    let meditationCount = 0;
+    let reading = 0, exercise = 0, meditation = 0;
 
     habitList.forEach(habit => {
-      const currentDay = habit.date;
       const today = new Date();
-      if(isWithinThisWeek(today, currentDay)) {
-        if (habit.selectedOptions.reading) readingCount++;
-        if (habit.selectedOptions.exercise) exerciseCount++;
-        if (habit.selectedOptions.meditation) meditationCount++;
+      if (isWithinThisWeek(today, habit.date)) {
+        if (habit.selectedOptions.reading) reading++;
+        if (habit.selectedOptions.exercise) exercise++;
+        if (habit.selectedOptions.meditation) meditation++;
       }
     });
-    return { readingBar: readingCount, exerciseBar: exerciseCount, meditationBar: meditationCount };
+
+    return { reading, exercise, meditation };
   };
+
+  /* ---------- OVERALL COUNTS ---------- */
   const getTotalCountsOverall = () => {
-    let readingCount = 0;
-    let exerciseCount = 0;
-    let meditationCount = 0;
+    let reading = 0, exercise = 0, meditation = 0;
 
     habitList.forEach(habit => {
-        if (habit.selectedOptions.reading) readingCount++;
-        if (habit.selectedOptions.exercise) exerciseCount++;
-        if (habit.selectedOptions.meditation) meditationCount++;
+      if (habit.selectedOptions.reading) reading++;
+      if (habit.selectedOptions.exercise) exercise++;
+      if (habit.selectedOptions.meditation) meditation++;
     });
-    return { readingPie: readingCount, exercisePie: exerciseCount, meditationPie: meditationCount };
+
+    return { reading, exercise, meditation };
   };
-  const { readingBar, exerciseBar, meditationBar } = getTotalCountsWeekly();
-  const { readingPie, exercisePie, meditationPie } = getTotalCountsOverall();
+
+  const weekly = getTotalCountsWeekly();
+  const overall = getTotalCountsOverall();
 
   const barChartData = [
-    { name: "Reading", value: readingBar },
-    { name: "Exercise", value: exerciseBar },
-    { name: "Meditation", value: meditationBar },
+    { name: "Reading", value: weekly.reading },
+    { name: "Exercise", value: weekly.exercise },
+    { name: "Meditation", value: weekly.meditation },
   ];
+
   const pieChartData = [
-    { name: "Reading", value: readingPie },
-    { name: "Exercise", value: exercisePie },
-    { name: "Meditation", value: meditationPie },
+    { name: "Reading", value: overall.reading },
+    { name: "Exercise", value: overall.exercise },
+    { name: "Meditation", value: overall.meditation },
   ];
 
   return (
@@ -101,8 +98,15 @@ export default function Home() {
           setIsOpenHabit={setIsOpenHabit}
         />
 
-        <PieChart data={pieChartData} />
-        <BarChart data={barChartData} />
+        <div className={styles.chartCard}>
+          <h2 className={styles.chartTitle}>Average Completions</h2>
+          <PieChart data={pieChartData} />
+        </div>
+
+        <div className={styles.chartCard}>
+          <h2 className={styles.chartTitle}>Top Habits (Last Week)</h2>
+          <BarChart data={barChartData} />
+        </div>
       </div>
 
       <div className={styles.transactionsWrapper}>
